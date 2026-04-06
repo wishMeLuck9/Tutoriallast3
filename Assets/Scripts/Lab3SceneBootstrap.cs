@@ -43,7 +43,7 @@ public static class Lab3SceneBootstrap
         }
 
         changed |= EnsureGround(environmentParent);
-    changed |= RemoveWallsAndBoundaries();
+        changed |= RemoveWallsAndBoundaries();
         changed |= EnsurePlayer(gameplayParent);
         changed |= AlignMainCamera();
 
@@ -94,12 +94,6 @@ public static class Lab3SceneBootstrap
         if (parent != null && ground.transform.parent != parent)
         {
             ground.transform.SetParent(parent);
-            changed = true;
-        }
-
-        if (ground.tag != "Ground")
-        {
-            ground.tag = "Ground";
             changed = true;
         }
 
