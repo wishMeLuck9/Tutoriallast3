@@ -4,6 +4,16 @@ using UnityEngine.SceneManagement;
 
 public static class Lab3SceneBootstrap
 {
+    public static bool IsSupportedScene(Scene scene)
+    {
+        if (!scene.IsValid())
+        {
+            return false;
+        }
+
+        return scene.name == "SampleScene" || scene.name == "My_game";
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void BuildIfNeeded()
     {
@@ -12,20 +22,29 @@ public static class Lab3SceneBootstrap
 
     public static bool BuildForSceneIfNeeded(Scene scene)
     {
-        if (!scene.IsValid() || scene.name != "SampleScene")
+        if (!IsSupportedScene(scene))
         {
             return false;
         }
 
         bool changed = false;
+        bool preserveSceneLayout = scene.name == "My_game";
 
-        GameObject hierarchyRoot = FindOrCreateObject("Lab3_Hierarchy", null, ref changed);
-        GameObject environment = FindOrCreateObject("Environment", hierarchyRoot.transform, ref changed);
-        GameObject gameplay = FindOrCreateObject("Gameplay", hierarchyRoot.transform, ref changed);
+        Transform environmentParent = null;
+        Transform gameplayParent = null;
 
-        changed |= EnsureGround(environment.transform);
-        changed |= EnsureWalls(environment.transform);
-        changed |= EnsurePlayer(gameplay.transform);
+        if (!preserveSceneLayout)
+        {
+            GameObject hierarchyRoot = FindOrCreateObject("Lab3_Hierarchy", null, ref changed);
+            GameObject environment = FindOrCreateObject("Environment", hierarchyRoot.transform, ref changed);
+            GameObject gameplay = FindOrCreateObject("Gameplay", hierarchyRoot.transform, ref changed);
+            environmentParent = environment.transform;
+            gameplayParent = gameplay.transform;
+        }
+
+        changed |= EnsureGround(environmentParent);
+        changed |= EnsureWalls(environmentParent);
+        changed |= EnsurePlayer(gameplayParent);
         changed |= AlignMainCamera();
 
         return changed;
@@ -58,6 +77,11 @@ public static class Lab3SceneBootstrap
     private static bool EnsureGround(Transform parent)
     {
         GameObject ground = GameObject.Find("Ground");
+        if (ground == null)
+        {
+            ground = GameObject.Find("Plane");
+        }
+
         bool changed = false;
 
         if (ground == null)
@@ -67,7 +91,7 @@ public static class Lab3SceneBootstrap
             changed = true;
         }
 
-        if (ground.transform.parent != parent)
+        if (parent != null && ground.transform.parent != parent)
         {
             ground.transform.SetParent(parent);
             changed = true;
@@ -93,7 +117,7 @@ public static class Lab3SceneBootstrap
         }
 
         Vector3 targetScale = new Vector3(1.2f, 1f, 1.2f);
-        if (ground.transform.localScale != targetScale)
+        if (ground.name == "Ground" && ground.transform.localScale != targetScale)
         {
             ground.transform.localScale = targetScale;
             changed = true;
@@ -130,7 +154,7 @@ public static class Lab3SceneBootstrap
             changed = true;
         }
 
-        if (wall.transform.parent != parent)
+        if (parent != null && wall.transform.parent != parent)
         {
             wall.transform.SetParent(parent);
             changed = true;
@@ -169,7 +193,7 @@ public static class Lab3SceneBootstrap
             changed = true;
         }
 
-        if (player.transform.parent != parent)
+        if (parent != null && player.transform.parent != parent)
         {
             player.transform.SetParent(parent);
             changed = true;
@@ -223,7 +247,8 @@ public static class Lab3SceneBootstrap
         PlayerController playerController = player.GetComponent<PlayerController>();
         if (playerController != null)
         {
-            changed |= playerController.ApplyTopDownDefaults();
+            Vector2 bounds = EstimateArenaHalfExtents();
+            changed |= playerController.ApplyTopDownDefaults(bounds.x, bounds.y, false);
         }
 
         return changed;
@@ -275,6 +300,62 @@ public static class Lab3SceneBootstrap
         }
 
         return false;
+    }
+
+    private static Vector2 EstimateArenaHalfExtents()
+    {
+        Bounds combinedBounds = new Bounds(Vector3.zero, Vector3.zero);
+        bool hasBounds = false;
+
+        Collider[] colliders = UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsSortMode.None);
+        foreach (Collider collider in colliders)
+        {
+            if (collider == null || !collider.enabled || collider.isTrigger)
+            {
+                continue;
+            }
+
+            string objectName = collider.gameObject.name;
+            bool isBoundary = objectName.IndexOf("Boundary", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                              objectName.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!isBoundary)
+            {
+                continue;
+            }
+
+            if (!hasBounds)
+            {
+                combinedBounds = collider.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                combinedBounds.Encapsulate(collider.bounds);
+            }
+        }
+
+        if (!hasBounds)
+        {
+            GameObject ground = GameObject.Find("Ground") ?? GameObject.Find("Plane");
+            if (ground != null)
+            {
+                Renderer renderer = ground.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    combinedBounds = renderer.bounds;
+                    hasBounds = true;
+                }
+            }
+        }
+
+        if (!hasBounds)
+        {
+            return new Vector2(9.5f, 9.5f);
+        }
+
+        float xHalf = Mathf.Max(3f, (combinedBounds.size.x * 0.5f) - 0.5f);
+        float zHalf = Mathf.Max(3f, (combinedBounds.size.z * 0.5f) - 0.5f);
+        return new Vector2(xHalf, zHalf);
     }
 
     private static GameObject FindExistingPlayer()

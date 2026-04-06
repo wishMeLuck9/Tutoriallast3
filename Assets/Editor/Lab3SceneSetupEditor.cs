@@ -54,7 +54,7 @@ public static class Lab3SceneSetupEditor
         }
 
         Scene scene = SceneManager.GetActiveScene();
-        if (!scene.IsValid() || scene.name != "SampleScene")
+        if (!Lab3SceneBootstrap.IsSupportedScene(scene))
         {
             return;
         }

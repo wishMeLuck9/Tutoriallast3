@@ -107,14 +107,14 @@ public class PlayerController : MonoBehaviour
         isGrounded = Physics.Raycast(origin, Vector3.down, groundCheckDistance, groundMask, QueryTriggerInteraction.Ignore);
     }
 
-    public bool ApplyTopDownDefaults()
+    public bool ApplyTopDownDefaults(float arenaHalfX = 9.5f, float arenaHalfZ = 9.5f, bool allowJump = false)
     {
         bool changed = false;
         changed |= SetFieldIfChanged(ref moveSpeed, 7f);
         changed |= SetFieldIfChanged(ref acceleration, 25f);
-        changed |= SetFieldIfChanged(ref enableJump, false);
-        changed |= SetFieldIfChanged(ref xRange, 9.5f);
-        changed |= SetFieldIfChanged(ref zRange, 9.5f);
+        changed |= SetFieldIfChanged(ref enableJump, allowJump);
+        changed |= SetFieldIfChanged(ref xRange, Mathf.Max(1f, arenaHalfX));
+        changed |= SetFieldIfChanged(ref zRange, Mathf.Max(1f, arenaHalfZ));
         changed |= SetFieldIfChanged(ref minY, -5f);
         return changed;
     }
