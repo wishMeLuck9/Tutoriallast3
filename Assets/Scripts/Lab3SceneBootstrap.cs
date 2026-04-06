@@ -85,6 +85,13 @@ public static class Lab3SceneBootstrap
             changed = true;
         }
 
+        Collider groundCollider = ground.GetComponent<Collider>();
+        if (groundCollider != null && groundCollider.isTrigger)
+        {
+            groundCollider.isTrigger = false;
+            changed = true;
+        }
+
         Vector3 targetScale = new Vector3(1.2f, 1f, 1.2f);
         if (ground.transform.localScale != targetScale)
         {
@@ -211,6 +218,12 @@ public static class Lab3SceneBootstrap
         {
             player.AddComponent<PlayerController>();
             changed = true;
+        }
+
+        PlayerController playerController = player.GetComponent<PlayerController>();
+        if (playerController != null)
+        {
+            changed |= playerController.ApplyTopDownDefaults();
         }
 
         return changed;
