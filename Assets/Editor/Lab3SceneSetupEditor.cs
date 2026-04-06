@@ -59,11 +59,6 @@ public static class Lab3SceneSetupEditor
             return;
         }
 
-        if (GameObject.FindWithTag("Player") != null)
-        {
-            return;
-        }
-
         SetupAndReport();
     }
 
@@ -75,11 +70,11 @@ public static class Lab3SceneSetupEditor
         if (created)
         {
             EditorSceneManager.MarkSceneDirty(activeScene);
-            Debug.Log("Lab 3 setup created: Player, Ground and boundary walls.");
+            Debug.Log("Lab 3 setup completed: scene objects and player configuration are ready.");
             return true;
         }
 
-        Debug.Log("Lab 3 setup skipped: scene is not SampleScene or Player already exists.");
+        Debug.Log("Lab 3 setup checked: scene already matched required lab configuration.");
         return false;
     }
 }
