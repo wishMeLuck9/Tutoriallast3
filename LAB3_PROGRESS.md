@@ -4,4 +4,4 @@
 - [x] Step 2: Create PlayerController script and attach to Player
 - [x] Step 3: Implement basic movement from input
 - [x] Step 4: Add movement constraints and jump guard
-- [ ] Step 5: Cleanup and backup/export notes
+- [x] Step 5: Cleanup and backup/export notes
