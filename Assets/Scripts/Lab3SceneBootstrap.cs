@@ -6,15 +6,19 @@ public static class Lab3SceneBootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void BuildIfNeeded()
     {
-        if (GameObject.FindWithTag("Player") != null)
+        BuildForSceneIfNeeded(SceneManager.GetActiveScene());
+    }
+
+    public static bool BuildForSceneIfNeeded(Scene scene)
+    {
+        if (!scene.IsValid() || scene.name != "SampleScene")
         {
-            return;
+            return false;
         }
 
-        Scene activeScene = SceneManager.GetActiveScene();
-        if (activeScene.name != "SampleScene")
+        if (GameObject.FindWithTag("Player") != null)
         {
-            return;
+            return false;
         }
 
         GameObject hierarchyRoot = new GameObject("Lab3_Hierarchy");
@@ -28,6 +32,9 @@ public static class Lab3SceneBootstrap
         CreateGround(environment.transform);
         CreateWalls(environment.transform);
         CreatePlayer(gameplay.transform);
+        AlignMainCamera();
+
+        return true;
     }
 
     private static void CreateGround(Transform parent)
@@ -37,6 +44,7 @@ public static class Lab3SceneBootstrap
         ground.tag = "Ground";
         ground.transform.SetParent(parent);
         ground.transform.position = Vector3.zero;
+        ground.transform.localScale = new Vector3(1.2f, 1f, 1.2f);
     }
 
     private static void CreateWalls(Transform parent)
@@ -71,5 +79,17 @@ public static class Lab3SceneBootstrap
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
 
         player.AddComponent<PlayerController>();
+    }
+
+    private static void AlignMainCamera()
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            return;
+        }
+
+        mainCamera.transform.position = new Vector3(0f, 12f, -14f);
+        mainCamera.transform.rotation = Quaternion.Euler(32f, 0f, 0f);
     }
 }
