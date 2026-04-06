@@ -43,7 +43,7 @@ public static class Lab3SceneBootstrap
         }
 
         changed |= EnsureGround(environmentParent);
-        changed |= EnsureWalls(environmentParent);
+    changed |= RemoveWallsAndBoundaries();
         changed |= EnsurePlayer(gameplayParent);
         changed |= AlignMainCamera();
 
@@ -126,49 +126,35 @@ public static class Lab3SceneBootstrap
         return changed;
     }
 
-    private static bool EnsureWalls(Transform parent)
+    private static bool RemoveWallsAndBoundaries()
     {
-        bool hasExistingBoundaries = HasBoundaryObjects();
+        Transform[] transforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
         bool changed = false;
 
-        if (!hasExistingBoundaries)
+        foreach (Transform transform in transforms)
         {
-            changed |= EnsureWall("Wall_North", new Vector3(0f, 1f, 10f), new Vector3(20f, 2f, 1f), parent);
-            changed |= EnsureWall("Wall_South", new Vector3(0f, 1f, -10f), new Vector3(20f, 2f, 1f), parent);
-            changed |= EnsureWall("Wall_East", new Vector3(10f, 1f, 0f), new Vector3(1f, 2f, 20f), parent);
-            changed |= EnsureWall("Wall_West", new Vector3(-10f, 1f, 0f), new Vector3(1f, 2f, 20f), parent);
-        }
+            if (transform == null)
+            {
+                continue;
+            }
 
-        return changed;
-    }
+            string objectName = transform.name;
+            bool isBoundary = objectName.IndexOf("Boundary", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                              objectName.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!isBoundary)
+            {
+                continue;
+            }
 
-    private static bool EnsureWall(string name, Vector3 position, Vector3 scale, Transform parent)
-    {
-        GameObject wall = GameObject.Find(name);
-        bool changed = false;
+            if (Application.isPlaying)
+            {
+                UnityEngine.Object.Destroy(transform.gameObject);
+            }
+            else
+            {
+                UnityEngine.Object.DestroyImmediate(transform.gameObject);
+            }
 
-        if (wall == null)
-        {
-            wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wall.name = name;
-            changed = true;
-        }
-
-        if (parent != null && wall.transform.parent != parent)
-        {
-            wall.transform.SetParent(parent);
-            changed = true;
-        }
-
-        if (wall.transform.position != position)
-        {
-            wall.transform.position = position;
-            changed = true;
-        }
-
-        if (wall.transform.localScale != scale)
-        {
-            wall.transform.localScale = scale;
             changed = true;
         }
 
@@ -248,7 +234,7 @@ public static class Lab3SceneBootstrap
         if (playerController != null)
         {
             Vector2 bounds = EstimateArenaHalfExtents();
-            changed |= playerController.ApplyTopDownDefaults(bounds.x, bounds.y, false);
+            changed |= playerController.ApplyTopDownDefaults(bounds.x, bounds.y, true);
         }
 
         return changed;
@@ -279,27 +265,6 @@ public static class Lab3SceneBootstrap
         }
 
         return changed;
-    }
-
-    private static bool HasBoundaryObjects()
-    {
-        Transform[] transforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
-        foreach (Transform transform in transforms)
-        {
-            if (transform == null)
-            {
-                continue;
-            }
-
-            string objectName = transform.name;
-            if (objectName.IndexOf("Boundary", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                objectName.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static Vector2 EstimateArenaHalfExtents()

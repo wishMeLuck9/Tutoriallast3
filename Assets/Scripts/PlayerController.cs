@@ -107,7 +107,7 @@ public class PlayerController : MonoBehaviour
         isGrounded = Physics.Raycast(origin, Vector3.down, groundCheckDistance, groundMask, QueryTriggerInteraction.Ignore);
     }
 
-    public bool ApplyTopDownDefaults(float arenaHalfX = 9.5f, float arenaHalfZ = 9.5f, bool allowJump = false)
+    public bool ApplyTopDownDefaults(float arenaHalfX = 9.5f, float arenaHalfZ = 9.5f, bool allowJump = true)
     {
         bool changed = false;
         changed |= SetFieldIfChanged(ref moveSpeed, 7f);
