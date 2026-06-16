@@ -1235,14 +1235,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveSpeed: 7
   acceleration: 25
-  enableJump: 0
+  enableJump: 1
   jumpForce: 6
   groundCheckDistance: 0.7
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  xRange: 3
-  zRange: 3
+  xRange: 24.5
+  zRange: 24.5
   minY: -5
 --- !u!54 &1561086127
 Rigidbody:
